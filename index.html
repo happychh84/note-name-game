@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오선악보 계이름 맞히기 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', Arial, sans-serif;
+      background: linear-gradient(135deg, #f8fbff, #eef7ff);
+      color: #243447;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(920px, 94vw);
+      background: white;
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: 0 18px 45px rgba(45, 90, 130, 0.18);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      color: #1e5aa8;
+    }
+    .desc {
+      margin: 0 0 22px;
+      font-size: 18px;
+      color: #566b80;
+    }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .box {
+      background: #f2f8ff;
+      border: 2px solid #d6eaff;
+      border-radius: 18px;
+      padding: 14px 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .box span {
+      display: block;
+      margin-top: 5px;
+      font-size: 28px;
+      color: #0c66c2;
+    }
+    .staff-area {
+      position: relative;
+      height: 280px;
+      margin: 18px auto 20px;
+      border-radius: 24px;
+      background: #fffdf7;
+      border: 3px solid #ffe2a8;
+      overflow: hidden;
+    }
+    .staff {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 68px;
+      height: 140px;
+    }
+    .line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #222;
+      border-radius: 4px;
+    }
+    .treble {
+      position: absolute;
+      left: 5%;
+      top: 38px;
+      font-size: 124px;
+      line-height: 1;
+      color: #222;
+    }
+    .note {
+      position: absolute;
+      left: 52%;
+      transform: translateX(-50%);
+      width: 62px;
+      height: 44px;
+      background: #222;
+      border-radius: 50%;
+    }
+    .note::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 120px;
+      background: #222;
+      right: 0;
+      bottom: 20px;
+      border-radius: 4px;
+    }
+    .ledger {
+      position: absolute;
+      left: calc(52% - 55px);
+      width: 110px;
+      height: 4px;
+      background: #222;
+      border-radius: 4px;
+      display: none;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin: 22px 0 14px;
+    }
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 10px;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #2f80ed;
+      color: white;
+      box-shadow: 0 7px 0 #1b5fb5;
+      transition: 0.12s;
+    }
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(4px); box-shadow: 0 3px 0 #1b5fb5; }
+    button.secondary {
+      background: #ffb020;
+      box-shadow: 0 7px 0 #c77d00;
+      color: #392600;
+    }
+    .control {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .message {
+      min-height: 38px;
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+    .correct { color: #0a9d58; }
+    .wrong { color: #e23b3b; }
+    .ready { color: #1e5aa8; }
+    .small {
+      font-size: 15px;
+      color: #6c7a89;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) {
+      .scoreboard { grid-template-columns: repeat(2, 1fr); }
+      .buttons { grid-template-columns: repeat(4, 1fr); }
+      .wrap { padding: 20px; }
+      .treble { left: 2%; font-size: 100px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>🎵 계이름 맞히기 게임</h1>
+    <p class="desc">오선보에 나온 음표의 계이름을 선택하세요!</p>
+
+    <section class="scoreboard">
+      <div class="box">점수<span id="score">0</span></div>
+      <div class="box">단계<span id="level">1</span></div>
+      <div class="box">남은 시간<span id="time">10.0</span></div>
+      <div class="box">최고 점수<span id="best">0</span></div>
+    </section>
+
+    <section class="staff-area" aria-label="오선보 문제 영역">
+      <div class="treble">𝄞</div>
+      <div class="staff" id="staff">
+        <div class="line" style="top:0px"></div>
+        <div class="line" style="top:35px"></div>
+        <div class="line" style="top:70px"></div>
+        <div class="line" style="top:105px"></div>
+        <div class="line" style="top:140px"></div>
+      </div>
+      <div class="ledger" id="ledger"></div>
+      <div class="note" id="note"></div>
+    </section>
+
+    <section class="buttons" id="answerButtons"></section>
+
+    <div class="control">
+      <button class="secondary" onclick="startGame()">게임 시작</button>
+      <button class="secondary" onclick="resetGame()">처음으로</button>
+    </div>
+
+    <div class="message ready" id="message">게임 시작을 누르세요.</div>
+    <p class="small">기준: 높은음자리표 / 가운데 도부터 한 옥타브 도까지 출제됩니다.</p>
+  </main>
+
+  <script>
+    const notes = [
+      // 높은음자리표 기준: 아래 덧줄 도(C4)부터 높은 도(C5)까지.
+      // note.top은 음표 머리의 '위쪽' 위치이며, 실제 계이름은 음표 머리의 중심이 놓이는 선/칸으로 정합니다.
+      // 오선 y좌표: 68, 103, 138, 173, 208 / 덧줄 도 중심 y좌표: 243
+      { name: '도', top: 221, ledger: true, ledgerTop: 241 },  // 아래 덧줄 도
+      { name: '레', top: 204, ledger: false },                 // 아래 첫째 칸 레
+      { name: '미', top: 186, ledger: false },                 // 첫째 줄 미
+      { name: '파', top: 169, ledger: false },                 // 첫째 칸 파
+      { name: '솔', top: 151, ledger: false },                 // 둘째 줄 솔
+      { name: '라', top: 134, ledger: false },                 // 둘째 칸 라
+      { name: '시', top: 116, ledger: false },                 // 셋째 줄 시
+      { name: '도', top: 99, ledger: false }                   // 셋째 칸 도
+    ];
+
+    const names = ['도', '레', '미', '파', '솔', '라', '시'];
+    const noteEl = document.getElementById('note');
+    const ledgerEl = document.getElementById('ledger');
+    const scoreEl = document.getElementById('score');
+    const levelEl = document.getElementById('level');
+    const timeEl = document.getElementById('time');
+    const bestEl = document.getElementById('best');
+    const messageEl = document.getElementById('message');
+    const answerButtons = document.getElementById('answerButtons');
+
+    let currentNote = notes[0];
+    let score = 0;
+    let level = 1;
+    let timeLimit = 10;
+    let timeLeft = 10;
+    let timer = null;
+    let playing = false;
+    let bestScore = Number(localStorage.getItem('noteGameBest') || 0);
+    bestEl.textContent = bestScore;
+
+    names.forEach(name => {
+      const btn = document.createElement('button');
+      btn.textContent = name;
+      btn.onclick = () => checkAnswer(name);
+      answerButtons.appendChild(btn);
+    });
+
+    function startGame() {
+      score = 0;
+      level = 1;
+      timeLimit = 10;
+      playing = true;
+      updateScoreboard();
+      message('문제를 풀어 보세요!', 'ready');
+      nextQuestion();
+    }
+
+    function resetGame() {
+      clearInterval(timer);
+      playing = false;
+      score = 0;
+      level = 1;
+      timeLimit = 10;
+      timeLeft = timeLimit;
+      updateScoreboard();
+      message('게임 시작을 누르세요.', 'ready');
+      showNote(notes[0]);
+    }
+
+    function nextQuestion() {
+      clearInterval(timer);
+      currentNote = notes[Math.floor(Math.random() * notes.length)];
+      showNote(currentNote);
+      timeLeft = timeLimit;
+      updateScoreboard();
+      timer = setInterval(() => {
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateScoreboard();
+          gameOver('시간 초과! 다시 도전해 보세요.');
+        } else {
+          updateScoreboard();
+        }
+      }, 100);
+    }
+
+    function showNote(note) {
+      noteEl.style.top = note.top + 'px';
+      if (note.ledger) {
+        ledgerEl.style.display = 'block';
+        ledgerEl.style.top = note.ledgerTop + 'px';
+      } else {
+        ledgerEl.style.display = 'none';
+      }
+    }
+
+    function checkAnswer(answer) {
+      if (!playing) {
+        message('먼저 게임 시작을 눌러 주세요.', 'wrong');
+        return;
+      }
+      if (answer === currentNote.name) {
+        score += 10;
+        level += 1;
+        timeLimit = Math.max(2.5, 10 - (level - 1) * 0.45);
+        message('정답! +10점', 'correct');
+        setTimeout(nextQuestion, 350);
+      } else {
+        gameOver(`아쉬워요! 정답은 '${currentNote.name}'입니다.`);
+      }
+    }
+
+    function gameOver(text) {
+      clearInterval(timer);
+      playing = false;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('noteGameBest', bestScore);
+      }
+      updateScoreboard();
+      message(text, 'wrong');
+    }
+
+    function updateScoreboard() {
+      scoreEl.textContent = score;
+      levelEl.textContent = level;
+      timeEl.textContent = timeLeft.toFixed(1);
+      bestEl.textContent = bestScore;
+    }
+
+    function message(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = 'message ' + type;
+    }
+
+    showNote(notes[0]);
+    updateScoreboard();
+  </script>
+</body>
+</html>
